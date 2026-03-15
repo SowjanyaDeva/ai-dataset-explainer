@@ -5,14 +5,13 @@ import ollama
 import json
 import io
 
-# ── Page config ───────────────────────────────────────────────────────────────
 st.set_page_config(
     page_title="Dataset Explainer",
     page_icon="🔍",
     layout="wide",
 )
 
-# ── Minimal custom CSS ─────────────────────────────────────────────────────────
+#  CSS 
 st.markdown("""
 <style>
     .stApp { background: #0f1117; }
@@ -96,7 +95,6 @@ st.markdown("""
 """, unsafe_allow_html=True)
 
 
-# ── Helpers ────────────────────────────────────────────────────────────────────
 
 def profile_dataframe(df: pd.DataFrame) -> dict:
     """Build a structured profile of the dataframe."""
@@ -161,7 +159,7 @@ def ask_ollama(prompt: str, model: str) -> str:
         )
         return response["message"]["content"]
     except Exception as e:
-        return f"⚠️ Ollama error: {str(e)}\n\nMake sure Ollama is running (`ollama serve`) and the model is pulled."
+        return f" Ollama error: {str(e)}\n\nMake sure Ollama is running (`ollama serve`) and the model is pulled."
 
 
 def build_overview_prompt(profile: dict, filename: str) -> str:
@@ -197,7 +195,7 @@ def build_questions_prompt(profile: dict, filename: str) -> str:
 Write exactly 5 interesting analytical questions someone could investigate using this data. Make them specific to the actual column names. Format as a numbered list only, no extra text."""
 
 
-# ── Sidebar ────────────────────────────────────────────────────────────────────
+#  Sidebar 
 with st.sidebar:
     st.markdown("### ⚙️ Settings")
     model_name = st.text_input(
@@ -216,8 +214,8 @@ with st.sidebar:
     st.caption("Upload any CSV → get an AI-powered plain-English report. Built with Ollama + Streamlit. No API keys. Free forever.")
 
 
-# ── Main UI ────────────────────────────────────────────────────────────────────
-st.title("🔍 AI Dataset Explainer")
+#  Main UI 
+st.title(" AI Dataset Explainer")
 st.caption("Drop in any CSV file and get a full AI-powered explanation of your data.")
 
 uploaded_file = st.file_uploader("Upload a CSV file", type=["csv"])
@@ -238,7 +236,7 @@ if uploaded_file is None:
     st.stop()
 
 
-# ── Load + Profile ─────────────────────────────────────────────────────────────
+#  Load + Profile 
 try:
     df = pd.read_csv(uploaded_file)
 except Exception as e:
@@ -248,7 +246,7 @@ except Exception as e:
 filename = uploaded_file.name
 profile = profile_dataframe(df)
 
-# ── Top metrics ────────────────────────────────────────────────────────────────
+#  Top metrics 
 st.markdown(f"### `{filename}`")
 m1, m2, m3, m4 = st.columns(4)
 m1.metric("Rows", f"{profile['shape']['rows']:,}")
@@ -256,26 +254,25 @@ m2.metric("Columns", profile['shape']['columns'])
 m3.metric("Missing cells", f"{profile['total_missing_cells']:,}")
 m4.metric("Duplicate rows", f"{profile['duplicate_rows']:,}")
 
-# ── Data preview ───────────────────────────────────────────────────────────────
-with st.expander("📋 Preview first 10 rows", expanded=False):
+#  Data preview 
+with st.expander("Preview first 10 rows", expanded=False):
     st.dataframe(df.head(10), use_container_width=True)
 
 st.markdown("---")
 
-# ── AI Overview ────────────────────────────────────────────────────────────────
-st.markdown("### 🤖 AI Overview")
+st.markdown("### AI Overview")
 with st.spinner(f"Asking {model_name} to explain your dataset..."):
     overview = ask_ollama(build_overview_prompt(profile, filename), model_name)
 
 st.markdown(f'<div class="ai-insight">{overview}</div>', unsafe_allow_html=True)
 
-# ── AI Questions ───────────────────────────────────────────────────────────────
+
 st.markdown("### 💡 Suggested questions to investigate")
 with st.spinner("Generating analytical questions..."):
     questions = ask_ollama(build_questions_prompt(profile, filename), model_name)
 st.markdown(f'<div class="ai-insight">{questions}</div>', unsafe_allow_html=True)
 
-# ── Column-by-column breakdown ─────────────────────────────────────────────────
+
 st.markdown("---")
 st.markdown("### 📊 Column breakdown")
 
@@ -339,7 +336,7 @@ for col_name, col_info in profile["columns"].items():
             st.markdown(f'<div class="ai-insight" style="margin:0 0 16px">{insight}</div>', unsafe_allow_html=True)
 
 
-# ── Download report ────────────────────────────────────────────────────────────
+
 st.markdown("---")
 st.markdown("### 📥 Download report")
 
